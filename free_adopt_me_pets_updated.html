@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FREE ADOPT ME PETS</title>
+<style>
+:root{--pink:#ff75ad;--purple:#8066df;--ink:#343047;--muted:#77738b;--bg:#fff7fc}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fff3fa,#f1efff);color:var(--ink);font:16px/1.5 system-ui,Arial,sans-serif}
+header{padding:18px 6%;background:#fff;border-bottom:3px solid #f8c5df;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:1000;font-size:22px;color:#744dc4}.pill{background:#fff0f7;color:#a33b77;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:800}
+main{max-width:650px;margin:42px auto;padding:0 16px}.hero{text-align:center;margin-bottom:24px}.hero h1{font-size:clamp(36px,7vw,56px);line-height:1.05;margin:10px 0;color:#704cc2}.hero p{color:var(--muted)}
+.panel{background:#fff;border:1px solid #f0d9eb;border-radius:22px;padding:clamp(20px,4vw,34px);box-shadow:0 14px 40px #7b5c9a18;margin-bottom:18px}
+label{display:block;font-weight:750;margin:15px 0 7px}input{width:100%;padding:14px;border:1px solid #d8cfe6;border-radius:12px;font:inherit}
+button{border:0;border-radius:12px;padding:13px 18px;background:var(--purple);color:#fff;font-weight:800;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button.alt{background:#eee9fb;color:#5b469c}button.danger{background:#a93d61}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.actions button{flex:1}
+.notice{margin-top:16px;padding:12px;border-radius:12px;background:#fff5df;border:1px solid #f0d49a;color:#70531b;font-size:13px}
+.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}.status{padding:12px;border-radius:12px;background:#f3efff;margin:15px 0}
+details summary{cursor:pointer;font-weight:850;color:#704cc2}.list{padding-left:20px}.list li{padding:6px 0;overflow-wrap:anywhere}
+.topline{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+footer{text-align:center;color:#888398;font-size:12px;padding:24px}
+</style>
+</head>
+<body>
+<header><div class="brand">🐾 FREE ADOPT ME PETS</div><span class="pill">UNOFFICIAL FAN-MADE GAME</span></header>
+<main>
+<section class="hero"><div class="pill">PLAYER ACCESS</div><h1>FREE ADOPT ME PETS 🐾</h1><p>Enter your activity username and password.</p></section>
+
+<section class="panel" id="loginPanel">
+<h2>Login</h2>
+<form id="loginForm">
+<label for="username">Username</label>
+<input id="username" maxlength="24" autocomplete="username" placeholder="Enter your username" required>
+<label for="gamePassword">Password</label>
+<input id="gamePassword" type="password" maxlength="64" autocomplete="current-password" placeholder="Enter your activity password" required>
+<div class="actions"><button type="submit">Login →</button></div>
+</form>
+<p class="muted">Use only the temporary activity password assigned by the organizer. Never enter your Roblox password, email password, or verification code.</p>
+<div class="notice">Unofficial fan-made demo. Not affiliated with Roblox or Adopt Me. No pets or Robux are awarded. This is an unofficial activity demo. Login submissions are not used to collect or reveal passwords.</div>
+</section>
+
+<section class="panel hidden" id="waitPanel">
+<h2>Login received! 🐾</h2>
+<p id="welcome"></p>
+<div class="status">Please wait while your demo entry is processed.</div>
+<h1 id="timer" style="text-align:center;color:#704cc2">05:00</h1>
+<p class="muted" style="text-align:center">Demo waiting timer — this does not grant any in-game items.</p>
+<button id="returnButton" class="alt">Return to login</button>
+</section>
+
+<details class="panel" id="ownerDetails">
+<summary>Owner dashboard</summary>
+<div id="ownerLogin">
+<p class="muted">Enter the owner PIN to view registrations on this device.</p>
+<label for="ownerPin">Owner PIN</label>
+<input id="ownerPin" type="password" inputmode="numeric" placeholder="Enter owner PIN">
+<div class="actions"><button id="unlockButton" type="button">Unlock dashboard</button></div>
+<p id="pinError" class="muted" aria-live="polite"></p>
+</div>
+<div id="ownerDashboard" class="hidden">
+<h3>Assigned activity credentials</h3>
+<p class="muted">Add the temporary username and password YOU assigned. These are organizer-entered records, not passwords collected from classmates.</p>
+<label for="assignedUsername">Username</label><input id="assignedUsername" maxlength="24" placeholder="Assigned username">
+<label for="assignedPassword">Password</label><input id="assignedPassword" maxlength="64" placeholder="Assigned temporary password">
+<div class="actions"><button id="addAssignedButton" type="button">Add assigned credentials</button></div>
+<div class="topline"><h3>Credentials you assigned</h3><strong id="total">0</strong></div>
+<ul class="list" id="memberList"><li>No assigned credentials yet.</li></ul>
+<p class="muted">Stored only in this browser. Do not use real account passwords.</p>
+<div class="actions"><button class="alt" id="exportButton" type="button">Export assigned list</button><button class="danger" id="clearButton" type="button">Clear list</button><button class="alt" id="lockButton" type="button">Lock</button></div>
+</div>
+</details>
+</main>
+<footer>Fan-made demo · Keep your Roblox login details private</footer>
+<script>
+/* Local activity demo. The owner dashboard stores only credentials the organizer manually assigns. */
+const OWNER_PIN = "2468";
+const KEY = "adoptMeAssignedActivityCredentials_v1";
+const $ = id => document.getElementById(id);
+let countdown = null, unlocked = false;
+function entries(){try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[]}catch{return []}}
+function save(v){localStorage.setItem(KEY,JSON.stringify(v))}
+function renderMembers(){const data=entries(),list=$("memberList");$("total").textContent=data.length;list.replaceChildren();if(!data.length){const li=document.createElement("li");li.textContent="No assigned credentials yet.";list.append(li);return;}data.forEach((x,i)=>{const li=document.createElement("li");li.textContent=`Username: ${x.username} — Password: ${x.password}`;list.append(li);});}
+function startTimer(){clearInterval(countdown);let seconds=300;const update=()=>{$("timer").textContent=`${String(Math.floor(seconds/60)).padStart(2,"0")}:${String(seconds%60).padStart(2,"0")}`};update();countdown=setInterval(()=>{seconds--;update();if(seconds<=0){clearInterval(countdown);$("timer").textContent="Complete"}},1000)}
+$("loginForm").addEventListener("submit",e=>{e.preventDefault();const name=$("username").value.trim();if(!/^[A-Za-z0-9_]{3,24}$/.test(name)){alert("Use 3–24 letters, numbers, or underscores for the username.");return;}$("loginPanel").classList.add("hidden");$("waitPanel").classList.remove("hidden");$("welcome").textContent=`Welcome, ${name}. Your activity entry was received.`;$("gamePassword").value="";startTimer();});
+$("returnButton").addEventListener("click",()=>{clearInterval(countdown);$("waitPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden")});
+$("unlockButton").addEventListener("click",()=>{if($("ownerPin").value===OWNER_PIN){unlocked=true;$("ownerLogin").classList.add("hidden");$("ownerDashboard").classList.remove("hidden");$("pinError").textContent="";renderMembers()}else $("pinError").textContent="Incorrect PIN."});
+$("addAssignedButton").addEventListener("click",()=>{if(!unlocked)return;const username=$("assignedUsername").value.trim(),password=$("assignedPassword").value;if(!username||!password){alert("Enter both the assigned username and temporary password.");return;}const data=entries();data.push({username,password,created:new Date().toISOString()});save(data);$("assignedUsername").value="";$("assignedPassword").value="";renderMembers()});
+$("lockButton").addEventListener("click",()=>{unlocked=false;$("ownerDashboard").classList.add("hidden");$("ownerLogin").classList.remove("hidden");$("ownerPin").value=""});
+$("clearButton").addEventListener("click",()=>{if(unlocked&&confirm("Clear all assigned activity credentials from this browser?")){save([]);renderMembers()}});
+$("exportButton").addEventListener("click",()=>{if(!unlocked)return;const csv=[["Username","Assigned temporary password"],...entries().map(x=>[x.username,x.password])].map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));const a=document.createElement("a");a.href=url;a.download="assigned-activity-credentials.csv";a.click();URL.revokeObjectURL(url)});
+</script>
+</body>
+</html>
